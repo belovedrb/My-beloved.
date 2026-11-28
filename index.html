@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <title>Um convite para a branquela 💙</title>
+  <style>
+    :root {
+      --blue: #397bbd;
+      --blue-dark: #245b91;
+      --blue-soft: #eaf4ff;
+      --ink: #24364b;
+      --muted: #687b91;
+      --line: #d7e8f8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      background: #fff;
+    }
+
+    .card {
+      width: min(100%, 560px);
+      padding: clamp(22px, 5vw, 42px);
+      text-align: center;
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: #fff;
+      box-shadow: 0 18px 55px rgba(49, 112, 174, .10);
+      position: relative;
+      z-index: 1;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font: 700 11px/1.4 Arial, sans-serif;
+      letter-spacing: .25em;
+      text-transform: uppercase;
+    }
+
+    .art {
+      width: min(68%, 260px);
+      height: 190px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+    }
+
+    h1 {
+      margin: 8px 0 12px;
+      color: var(--ink);
+      font-size: clamp(28px, 6vw, 40px);
+      line-height: 1.15;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .subtitle {
+      margin: 0 auto 25px;
+      max-width: 410px;
+      color: var(--muted);
+      font: 14px/1.65 Arial, sans-serif;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      min-height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      isolation: isolate;
+    }
+
+    button {
+      border: 1px solid #c6def4;
+      border-radius: 999px;
+      min-height: 52px;
+      padding: 13px 28px;
+      font: 700 15px Arial, sans-serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition: transform .28s ease, background .2s ease, box-shadow .2s ease;
+      white-space: nowrap;
+    }
+
+    .yes {
+      position: relative;
+      z-index: 3;
+      color: #fff;
+      background: var(--blue);
+      border-color: var(--blue);
+      box-shadow: 0 7px 20px rgba(57,123,189,.20);
+      transform: scale(var(--yes-scale, 1));
+    }
+
+    .yes:hover { background: var(--blue-dark); }
+
+    .no {
+      position: absolute;
+      left: calc(50% + 72px);
+      top: 50%;
+      z-index: 2;
+      color: var(--blue-dark);
+      background: var(--blue-soft);
+      transform: translate(-50%, -50%);
+    }
+
+    .hint {
+      min-height: 22px;
+      margin: 4px 0 0;
+      color: var(--blue);
+      font: italic 13px Arial, sans-serif;
+    }
+
+    .footer {
+      margin: 20px 0 0;
+      color: var(--blue);
+      font: 12px Arial, sans-serif;
+      letter-spacing: .04em;
+    }
+
+    .success h1 { color: var(--blue); }
+    .success .subtitle { font-size: 16px; }
+    .success .art { height: 210px; }
+
+    @media (max-width: 420px) {
+      .card { padding: 22px 17px; }
+      .art { height: 165px; }
+      .stage { min-height: 125px; }
+      button { padding: 12px 22px; }
+      .no { left: calc(50% + 65px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="card">
+    <p class="eyebrow">um convite especial</p>
+    <img class="art" src="snoopy-jazz.jpeg" alt="Snoopy tocando saxofone">
+    <h1>E aí branquela, eu&amp;você&amp;jazz hoje?</h1>
+    <p class="subtitle">Não estou sendo nerd assim pra te conquistar, tá bom? Obs.: não clique em “não”.</p>
+
+    <div class="stage" id="stage">
+      <button class="yes" id="yes" type="button">💙 Sim</button>
+      <button class="no" id="no" type="button">💙 Não</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+    <p class="footer">Por favor…</p>
+  </main>
+
+  <script>
+    const card = document.getElementById('card');
+    const stage = document.getElementById('stage');
+    const yes = document.getElementById('yes');
+    const no = document.getElementById('no');
+    const hint = document.getElementById('hint');
+
+    let attempts = 0;
+    let scale = 1;
+    const messages = [
+      'Tem certeza?',
+      'Por favor, branquela…',
+      'Pensa com carinho'
+    ];
+
+    function growYes() {
+      attempts += 1;
+      scale = Math.min(scale + 0.34, 5.4);
+      yes.style.setProperty('--yes-scale', scale);
+      const message = messages[(attempts - 1) % messages.length];
+      no.textContent = '💙 ' + message;
+      hint.textContent = message;
+      dodgeNo();
+    }
+
+    function dodgeNo() {
+      const stageRect = stage.getBoundingClientRect();
+      const noRect = no.getBoundingClientRect();
+      const pad = 4;
+      const maxX = Math.max(pad, stageRect.width - noRect.width - pad);
+      const maxY = Math.max(pad, stageRect.height - noRect.height - pad);
+      no.style.left = (pad + Math.random() * Math.max(0, maxX - pad)) + 'px';
+      no.style.top = (pad + Math.random() * Math.max(0, maxY - pad)) + 'px';
+      no.style.transform = 'none';
+    }
+
+    no.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') growYes();
+    });
+
+    no.addEventListener('pointerdown', (event) => {
+      event.preventDefault();
+      growYes();
+    });
+
+    yes.addEventListener('click', () => {
+      card.classList.add('success');
+      card.innerHTML = `
+        <p class="eyebrow">convite aceito</p>
+        <img class="art" src="snoopy-jazz.jpeg" alt="Snoopy tocando saxofone">
+        <h1>É claro que você ia aceitar. Não resiste. 💙</h1>
+        <p class="subtitle">até mais tarde.</p>
+      `;
+    });
+
+    window.addEventListener('resize', () => {
+      no.style.left = 'calc(50% + 72px)';
+      no.style.top = '50%';
+      no.style.transform = 'translate(-50%, -50%)';
+    });
+  </script>
+</body>
+</html>
